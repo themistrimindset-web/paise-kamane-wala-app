@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>2048 Rewards</title>
+<meta name="claude:search" content="2048 Rewards is a mobile game hub demo with a 2048 puzzle, a Dog Run endless runner where a dog collects coins, daily tasks, daily streak bonus, a leaderboard with weekly coin prizes, simulated ads and a UPI withdrawal screen. English and Hindi.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f1ff;--card:#fff;--tx:#241f3a;--mu:#7a7592;--ac:#7c4dff;--ac2:#ff7a45;--ok:#22b573;--bd:#e5e0f5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14112200;--bg:#141122;--card:#1f1b33;--tx:#f1eeff;--mu:#a39fc0;--bd:#332e50}}
+:root[data-theme="dark"]{--bg:#141122;--card:#1f1b33;--tx:#f1eeff;--mu:#a39fc0;--bd:#332e50}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{max-width:460px;margin:0 auto;padding:14px 14px 120px}
+h2{margin:6px 0 12px;font-size:21px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 4px 16px rgba(80,50,160,.07)}
+.hero{background:linear-gradient(135deg,#7c4dff,#ff7a45);color:#fff;border:0}
+.big{font-size:36px;font-weight:800}.mu{color:var(--mu);font-size:13px}.hero .mu{color:#ffe9dc}
+button{font:inherit;border:0;border-radius:14px;padding:13px 16px;background:linear-gradient(135deg,#7c4dff,#9b6bff);color:#fff;font-weight:700;width:100%;cursor:pointer}
+button.g{background:linear-gradient(135deg,#22b573,#3fd19a)}button.l{background:var(--bd);color:var(--tx)}button.o{background:linear-gradient(135deg,#ff7a45,#ffa14d)}button:disabled{opacity:.45}
+input{font:inherit;width:100%;padding:12px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);margin:6px 0}
+.bar{height:8px;border-radius:5px;background:var(--bd);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#22b573,#7ee0b4)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.gc{border-radius:18px;padding:16px 10px;text-align:center;color:#fff;font-weight:700;cursor:pointer}.gc span{display:block;font-size:38px}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs{display:flex;max-width:460px;margin:0 auto}.tabs button{background:none;color:var(--mu);border-radius:0;padding:9px 2px;font-size:12px;font-weight:600}.tabs button.on{color:var(--ac)}
+.banner{background:var(--bd);color:var(--mu);text-align:center;font-size:12px;padding:6px;border-radius:8px}
+#bd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:#6a5a9e;padding:8px;border-radius:16px;touch-action:none;aspect-ratio:1;user-select:none}
+#bd div{border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:clamp(18px,7vw,32px);background:rgba(255,255,255,.14)}
+canvas{width:100%;border-radius:18px;display:block;touch-action:none;background:#8fd3ff}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;z-index:9;padding:20px}.ov .card{width:100%;max-width:340px;text-align:center}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:8px;background:var(--bd)}
+.me{background:rgba(124,77,255,.15);border-radius:10px}
+#toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);background:#241f3a;color:#fff;padding:9px 16px;border-radius:20px;font-size:14px;z-index:20;display:none}
+</style>
+</head>
+<body>
+<div id="toast"></div><div id="app"></div><div id="nav" class="nav"></div>
+<script>
+var S={lang:"hi",phone:"",dayN:0,streak:0,games:0,d48:0,b48:0,bRun:0,runC:0,adTask:0,adsToday:0,gcoins:0,cl:{},coins:0,lastInter:0,wd:[]};
+try{var r0=localStorage.getItem("r3");if(r0)Object.assign(S,JSON.parse(r0))}catch(e){}
+var scr=S.phone?"home":"login",G=null,R={on:false},otp=false,$=function(i){return document.getElementById(i)};
+function L(e,h){return S.lang==="hi"?h:e}
+function save(){try{localStorage.setItem("r3",JSON.stringify(S))}catch(e){}}
+function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(function(){t.style.display="none"},2600)}
+function rs(c){return (c/100).toFixed(2)}
+function rollDay(){var n=Math.floor((Date.now()+19800000)/864e5);if(S.dayN===n)return;
+ S.streak=S.dayN===n-1?S.streak+1:1;S.dayN=n;S.games=0;S.d48=0;S.runC=0;S.adTask=0;S.adsToday=0;S.gcoins=0;S.cl={};
+ var b=10*Math.min(S.streak,7);S.coins+=b;save();setTimeout(function(){toast(L("Day "+S.streak+" streak bonus: +"+b+" coins","दिन "+S.streak+" स्ट्रीक बोनस: +"+b+" सिक्के"))},400)}
+function chk(){var a=[[1,S.d48>=500,50],[2,S.games>=3,30],[3,S.adTask,20],[4,S.runC>=30,40]];
+ a.forEach(function(x){if(x[1]&&!S.cl[x[0]]){S.cl[x[0]]=1;S.coins+=x[2];toast(L("Task done: +"+x[2]+" coins","टास्क पूरा: +"+x[2]+" सिक्के"))}});save()}
+function ad(label,secs,cb){var o=document.createElement("div");o.className="ov";document.body.appendChild(o);var n=secs;
+ (function tick(){if(n>0){o.innerHTML='<div class="card"><span class="tag">'+label+'</span><p class="big">'+n+'</p><p class="mu">'+L("Test ad playing","टेस्ट विज्ञापन चल रहा है")+'</p></div>';n--;setTimeout(tick,1000)}
+ else{o.innerHTML='<div class="card"><span class="tag">'+label+'</span><p></p><button id="cl">'+(cb?L("Get reward","इनाम लें"):L("Close","बंद करें"))+'</button></div>';$("cl").onclick=function(){o.remove();if(cb)cb()}}})()}
+function rewarded(){if(S.adsToday>=10)return;ad("Rewarded (test)",5,function(){S.adsToday++;S.coins+=20;S.adTask=1;chk();go(scr)})}
+function fin(want,score,name){S.games++;var got=Math.min(want,Math.max(0,300-S.gcoins));S.gcoins+=got;S.coins+=got;chk();save();
+ function show(){var o=document.createElement("div");o.className="ov";o.innerHTML='<div class="card"><h2>'+L("Game over","गेम खत्म")+'</h2><p class="mu">'+name+" · "+L("Score","स्कोर")+": "+score+'</p><p class="big">+'+got+" "+L("coins","सिक्के")+'</p>'+(got<want?'<p class="mu">'+L("Daily game coin limit reached","आज की सिक्का सीमा पूरी")+'</p>':"")+(got>0?'<button class="g" id="a3">'+L("Watch ad: double coins","विज्ञापन देखें: दोगुने सिक्के")+'</button><p></p>':"")+'<button id="a1">'+L("Play again","फिर खेलें")+'</button><p></p><button class="l" id="a2">'+L("Home","होम")+'</button></div>';document.body.appendChild(o);
+  if($("a3"))$("a3").onclick=function(){var b=this;b.disabled=true;ad("Rewarded (test)",5,function(){S.coins+=got;chk();toast("+"+got);b.style.display="none"})};$("a1").onclick=function(){o.remove();go(scr)};$("a2").onclick=function(){o.remove();go("home")}}
+ if(Date.now()-S.lastInter>120000){S.lastInter=Date.now();save();ad("Interstitial (test)",3,null);var iv=setInterval(function(){if(!document.querySelector(".ov")){clearInterval(iv);show()}},300)}else show()}
+/* 2048 */
+function newG(){G={b:Array(16).fill(0),s:0,over:false};add();add()}
+function add(){var e=[];G.b.forEach(function(v,i){if(!v)e.push(i)});if(e.length)G.b[e[Math.random()*e.length|0]]=Math.random()<.9?2:4}
+function lines(d){var Ls=[];for(var i=0;i<4;i++){var l=[];for(var j=0;j<4;j++)l.push(d<2?i*4+j:j*4+i);if(d%2)l.reverse();Ls.push(l)}return Ls}
+function can(){if(G.b.indexOf(0)>-1)return true;for(var i=0;i<16;i++){var v=G.b[i];if(i%4<3&&G.b[i+1]===v)return true;if(i<12&&G.b[i+4]===v)return true}return false}
+function mv(d){if(G.over)return;var m=false;lines(d).forEach(function(l){var v=l.map(function(i){return G.b[i]}).filter(Boolean),o=[];
+ for(var k=0;k<v.length;k++){if(v[k]===v[k+1]){o.push(v[k]*2);G.s+=v[k]*2;k++}else o.push(v[k])}while(o.length<4)o.push(0);l.forEach(function(i,k){if(G.b[i]!==o[k]){m=true;G.b[i]=o[k]}})});
+ if(!m)return;add();draw();if(G.s>S.d48){S.d48=G.s;chk()}if(!can()){G.over=true;S.b48=Math.max(S.b48,G.s);fin(Math.floor(G.s/50),G.s,"2048")}}
+function draw(){if(!$("bd"))return;$("bd").innerHTML=G.b.map(function(v){if(!v)return"<div></div>";var l=Math.log2(v);return'<div style="background:hsl('+Math.max(0,45-l*4)+',85%,'+(v<8?86:60)+'%);color:'+(v<8?"#6b5d4d":"#fff")+'">'+v+"</div>"}).join("");$("sc").textContent=G.s}
+/* Dog Run */
+function runGame(){var c=$("cv"),x=c.getContext("2d"),W=c.width=360,H=c.height=400,GY=320;
+ var d={y:GY,vy:0},ob=[],co=[],sp=5,dist=0,sc=0,streak=0,got=0,t=0,pop=[],alive=true;R.on=true;
+ function jump(){if(d.y>=GY&&alive)d.vy=-14}
+ c.onpointerdown=jump;document.onkeydown=function(e){if(e.code==="Space"||e.key==="ArrowUp"){e.preventDefault();jump()}};
+ function loop(){if(!R.on)return;t++;sp=5+dist/1500;dist+=sp;d.vy+=.75;d.y=Math.min(GY,d.y+d.vy);if(d.y>=GY)d.vy=0;
+  if(t%Math.max(45,95-(dist/120|0))===0)ob.push({x:W+20,w:34});
+  if(t%50===0){var cy=Math.random()<.5?GY-10:GY-95;co.push({x:W+20,y:cy,ok:1})}
+  ob.forEach(function(o){o.x-=sp});co.forEach(function(k){k.x-=sp});
+  co.forEach(function(k){if(k.ok&&Math.abs(k.x-70)<28&&Math.abs(k.y-d.y)<45){k.ok=0;streak++;var v=streak>=10?10:streak;sc+=v;got++;pop.push({x:70,y:d.y-50,v:v,a:30})}else if(k.ok&&k.x<20){k.ok=0;streak=0}});
+  for(var i=0;i<ob.length;i++){var o=ob[i];if(o.x<88&&o.x+o.w>48&&d.y>GY-34){alive=false}}
+  ob=ob.filter(function(o){return o.x>-50});co=co.filter(function(k){return k.x>-30&&k.ok});
+  var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#7fc8ff");g.addColorStop(1,"#d6f0ff");x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.font="34px serif";x.fillText("☁️",(W-t*.6%(W+80)),60);x.fillText("☁️",(W-(t*.9+150)%(W+80)),110);
+  x.fillStyle="#5fbf6e";x.fillRect(0,GY+30,W,H);x.fillStyle="#4aa85a";for(var s=0;s<W;s+=40)x.fillRect((s-dist%40),GY+44,20,4);
+  x.font="38px serif";x.textAlign="center";x.fillText("🐕",70,d.y+34);ob.forEach(function(o){x.fillText("🪨",o.x,GY+34)});co.forEach(function(k){x.fillText("🪙",k.x,k.y+30)});
+  x.font="bold 18px sans-serif";pop.forEach(function(p){x.fillStyle="#ff7a00";x.fillText("+"+p.v,p.x,p.y-(30-p.a));p.a--});pop=pop.filter(function(p){return p.a>0});
+  x.fillStyle="#241f3a";x.textAlign="left";x.font="bold 18px sans-serif";x.fillText(L("Score","स्कोर")+" "+(sc+(dist/10|0)),12,28);x.fillText("🪙 "+got+"  x"+Math.min(streak,10),12,52);
+  if(!alive){R.on=false;var f=sc+(dist/10|0);S.bRun=Math.max(S.bRun,f);S.runC+=got;fin(Math.floor(f/20),f,"Dog Run");return}
+  requestAnimationFrame(loop)}
+ loop()}
+/* leaderboard */
+var BOT={g48:[["Aarav",6240],["Priya",4980],["Rohit",3720],["Sneha",2860],["Vikram",2210],["Anjali",1650],["Karan",1120],["Meera",780]],run:[["Rahul",980],["Pooja",760],["Amit",610],["Neha",470],["Sanjay",350],["Riya",240],["Deepak",160],["Kavya",90]]};
+var lbT="g48";
+function lbHTML(){var me=lbT==="g48"?S.b48:S.bRun,a=BOT[lbT].slice();a.push([L("You","आप"),me,1]);a.sort(function(p,q){return q[1]-p[1]});var pz=[500,300,200],md=["🥇","🥈","🥉"];
+ return a.map(function(p,i){return'<div class="row'+(p[2]?" me":"")+'" style="padding:9px 6px"><span>'+(md[i]||(i+1)+".")+" "+p[0]+'</span><span><b>'+p[1]+'</b>'+(i<3?' <span class="tag">+'+pz[i]+'</span>':"")+'</span></div>'}).join("")}
+/* screens */
+function pr(l,v,m,d){return'<div style="margin-bottom:12px"><div class="row"><span>'+l+'</span><span class="mu">'+(d?"✓":Math.min(v,m)+"/"+m)+'</span></div><div class="bar"><i style="width:'+Math.min(100,v/m*100)+'%"></i></div></div>'}
+function go(s){R.on=false;document.onkeydown=null;scr=s;rollDay();var h="",PH=/^[6-9]\d{9}$/;
+ if(s==="login")h='<h2>🎮 2048 Rewards</h2><div class="card"><b>'+L("Login with phone","फोन से लॉगिन")+'</b><input id="ph" inputmode="numeric" maxlength="10" placeholder="'+L("Mobile number","मोबाइल नंबर")+'">'+(otp?'<input id="ot" inputmode="numeric" maxlength="4" placeholder="OTP"><p class="mu">'+L("Demo OTP is 1234","डेमो OTP 1234 है")+'</p><button id="vb">'+L("Verify OTP","OTP जाँचें")+'</button>':'<button id="ob">'+L("Send OTP","OTP भेजें")+'</button>')+'</div>';
+ if(s==="home")h='<div class="card hero"><div class="mu">'+L("Your coins","आपके सिक्के")+'</div><div class="big">🪙 '+S.coins+'</div><div class="mu">≈ ₹'+rs(S.coins)+' · 🔥 '+L("Streak","स्ट्रीक")+' '+S.streak+'</div></div><div class="grid2"><div class="gc" id="p1" style="background:linear-gradient(135deg,#7c4dff,#b18cff)"><span>🧩</span>2048</div><div class="gc" id="p2" style="background:linear-gradient(135deg,#ff7a45,#ffb347)"><span>🐕</span>Dog Run</div><div class="gc" id="p3" style="background:linear-gradient(135deg,#27c4a8,#5ee6a8)"><span>🐦</span>Flappy Bird</div><div class="gc" id="p4" style="background:linear-gradient(135deg,#2e7d32,#66bb6a)"><span>🐍</span>Snake</div><div class="gc" id="p5" style="background:linear-gradient(135deg,#ec407a,#ff8a65)"><span>🃏</span>Memory Match</div><div class="gc" id="p6" style="background:linear-gradient(135deg,#8d6e63,#d4a373)"><span>🔨</span>Whack-a-Mole</div><div class="gc" id="p7" style="background:linear-gradient(135deg,#5c6bc0,#9fa8da)"><span>⭕</span>Tic Tac Toe</div><div class="gc" id="p8" style="background:linear-gradient(135deg,#00acc1,#4dd0e1)"><span>🏗️</span>Stack Tower</div><div class="gc" id="p9" style="background:linear-gradient(135deg,#e53935,#ff8a65)"><span>🎨</span>Color Tap</div><div class="gc" id="p10" style="background:linear-gradient(135deg,#f9a825,#ffd54f)"><span>⚡</span>Speed Tap</div><div class="gc" id="p11" style="background:linear-gradient(135deg,#8e24aa,#ce93d8)"><span>🎵</span>Simon Says</div><div class="gc" id="p12" style="background:linear-gradient(135deg,#43a047,#a5d6a7)"><span>🃏</span>Higher or Lower</div></div><div class="card"><b>'+L("Daily tasks","रोज़ के टास्क")+'</b><p></p>'+pr(L("2048: score 500 (+50)","2048: 500 स्कोर (+50)"),S.d48,500,S.cl[1])+pr(L("Play 3 games (+30)","3 गेम खेलें (+30)"),S.games,3,S.cl[2])+pr(L("Watch 1 ad (+20)","1 विज्ञापन देखें (+20)"),S.adTask,1,S.cl[3])+pr(L("Dog Run: collect 30 coins (+40)","Dog Run: 30 सिक्के बटोरें (+40)"),S.runC,30,S.cl[4])+'<button class="g" id="rw"'+(S.adsToday>=10?" disabled":"")+'>'+L("Watch ad: +20 coins","विज्ञापन देखें: +20 सिक्के")+'</button><p class="mu" style="margin-bottom:0">'+(10-S.adsToday)+" "+L("ads left today","विज्ञापन आज बाकी")+'</p></div><p class="mu">'+L("Rewards depend on ad availability and can change. No deposit, no betting. Free play only.","इनाम विज्ञापन उपलब्धता पर निर्भर हैं और बदल सकते हैं। कोई जमा या सट्टा नहीं। सिर्फ मुफ्त खेल।")+'</p><div class="banner">Banner ad (test)</div>';
+ if(s==="g48"){if(!G)newG();h='<div class="row" style="margin-bottom:10px"><div><div class="mu">'+L("Score","स्कोर")+'</div><div class="big" id="sc">0</div></div><div style="text-align:right"><div class="mu">'+L("Best","बेस्ट")+'</div><b>'+S.b48+'</b></div></div><div id="bd"></div><p class="mu" style="text-align:center">'+L("Swipe to move tiles","टाइल हिलाने के लिए स्वाइप करें")+'</p><button class="l" id="hm">'+L("Home","होम")+'</button>'}
+ if(s==="run")h='<div class="row" style="margin-bottom:10px"><b>🐕 Dog Run</b><span class="mu">'+L("Best","बेस्ट")+' '+S.bRun+'</span></div><canvas id="cv"></canvas><p class="mu" style="text-align:center">'+L("Tap to jump. Collect coins in a row for +1, +2 ... +10","कूदने के लिए टैप करें। लगातार सिक्के बटोरें: +1, +2 ... +10")+'</p><button class="l" id="hm">'+L("Home","होम")+'</button>';
+ if(s==="lb")h='<h2>🏆 '+L("Leaderboard","लीडरबोर्ड")+'</h2><div class="row" style="margin-bottom:10px"><button id="tg" class="'+(lbT==="g48"?"":"l")+'">2048</button><button id="tr" class="'+(lbT==="run"?"":"l")+'">Dog Run</button></div><div class="card">'+lbHTML()+'</div><p class="mu">'+L("Weekly top 3 win bonus coins (500 / 300 / 200). Demo list: real ranks need the server.","हर हफ्ते टॉप 3 को बोनस सिक्के (500 / 300 / 200)। डेमो सूची: असली रैंक के लिए सर्वर चाहिए।")+'</p>';
+ if(s==="wallet"){var mx=Math.floor(S.coins/100);h='<h2>👛 '+L("Wallet","वॉलेट")+'</h2><div class="card hero"><div class="big">₹'+rs(S.coins)+'</div><div class="mu">'+S.coins+" "+L("coins","सिक्के")+'</div></div><div class="card"><input id="up" placeholder="UPI ID (name@paytm)"><input id="am" type="number" inputmode="numeric" value="'+(mx>=50?mx:50)+'"><p class="mu">'+L("Minimum ₹50. 100 coins = ₹1","न्यूनतम ₹50। 100 सिक्के = ₹1")+'</p><button id="wb">'+L("Withdraw","निकासी करें")+'</button><p id="msg" class="mu"></p></div><div class="card"><b>'+L("History","इतिहास")+'</b>'+(S.wd.length?S.wd.slice().reverse().map(function(w){return'<div class="row" style="margin-top:10px"><span>'+w.d+'<br><span class="mu">'+w.u+'</span></span><span>₹'+w.a+' <span class="tag">pending</span></span></div>'}).join(""):'<p class="mu">'+L("No requests yet","अभी कोई रिक्वेस्ट नहीं")+'</p>')+'</div><p class="mu">'+L("Demo: saved on this phone only. Real coins must live on the server.","डेमो: सिर्फ इस फोन में सेव। असली सिक्के सर्वर पर रखें।")+'</p>'}
+ if(s==="set")h='<h2>⚙️ '+L("Settings","सेटिंग")+'</h2><div class="card"><div class="row"><span>'+L("Language","भाषा")+'</span><span style="display:flex;gap:6px"><button class="'+(S.lang==="en"?"":"l")+'" id="le" style="padding:8px 12px">English</button><button class="'+(S.lang==="hi"?"":"l")+'" id="lh" style="padding:8px 12px">हिंदी</button></span></div></div><div class="card"><details><summary>'+L("Privacy Policy","प्राइवेसी पॉलिसी")+'</summary><p class="mu">Placeholder: add your policy text or link.</p></details><p></p><details><summary>'+L("Terms and Conditions","नियम और शर्तें")+'</summary><p class="mu">Placeholder: add your terms here.</p></details><p class="mu">'+L("Grievance email: support@yourdomain.com","शिकायत ईमेल: support@yourdomain.com")+'</p></div><button class="l" id="lo">'+L("Logout","लॉगआउट")+'</button>';
+ if(GN[s])h='<div class="row" style="margin-bottom:10px"><b>'+GN[s][0]+'</b><span class="mu" id="hi"></span></div>'+(GN[s][1]==="c"?'<canvas id="c2"></canvas>':'<div id="gm"></div>')+'<p class="mu" id="tp" style="text-align:center"></p><button class="l" id="hm">'+L("Home","होम")+'</button>';if(s==="g48"||s==="run"||GN[s])h+='<div class="banner" style="margin-top:12px">📢 '+L("Ad","विज्ञापन")+' · Banner (test)</div>';$("app").innerHTML=h;
+ $("nav").innerHTML=(s==="login"||s==="g48"||s==="run"||GN[s])?"":'<div class="tabs">'+[["home","🏠",L("Home","होम")],["lb","🏆",L("Ranks","रैंक")],["wallet","👛",L("Wallet","वॉलेट")],["set","⚙️",L("Settings","सेटिंग")]].map(function(x){return'<button class="'+(s===x[0]?"on":"")+'" data-s="'+x[0]+'">'+x[1]+"<br>"+x[2]+"</button>"}).join("")+"</div>";
+ document.querySelectorAll(".tabs button").forEach(function(b){b.onclick=function(){go(b.dataset.s)}});
+ var B=function(i,f){if($(i))$(i).onclick=f};
+ B("ob",function(){if(!PH.test($("ph").value))return toast("✗");S.tmp=$("ph").value;otp=true;go("login");$("ph").value=S.tmp});
+ B("vb",function(){if($("ot").value!=="1234"||!PH.test($("ph").value))return toast("✗");S.phone=$("ph").value;otp=false;save();go("home")});
+ B("p1",function(){newG();go("g48")});B("p2",function(){go("run")});B("p3",function(){go("fl")});B("p4",function(){go("sn")});B("p5",function(){go("mm")});B("p6",function(){go("wh")});[["p7","tt"],["p8","st"],["p9","ct"],["p10","sp"],["p11","sm"],["p12","hl"]].forEach(function(x){B(x[0],function(){go(x[1])})});B("rw",rewarded);B("hm",function(){go("home")});
+ B("tg",function(){lbT="g48";go("lb")});B("tr",function(){lbT="run";go("lb")});
+ B("le",function(){S.lang="en";save();go("set")});B("lh",function(){S.lang="hi";save();go("set")});B("lo",function(){S.phone="";save();go("login")});
+ B("wb",function(){var u=$("up").value.trim(),a=Math.floor(+$("am").value);if(!/^[a-zA-Z0-9._-]{2,64}@[a-zA-Z]{2,32}$/.test(u)||a<50||a*100>S.coins){$("msg").textContent=L("Invalid input","गलत जानकारी");return}
+  S.coins-=a*100;S.wd.push({d:new Date().toISOString().slice(0,10),u:u,a:a});save();go("wallet");$("msg").textContent=L("Request saved as pending","रिक्वेस्ट pending में सेव हुई")});
+ if($("bd"))draw();if($("cv"))runGame();if(GM[s])GM[s]()}
+(function(){var sx,sy,k={ArrowLeft:0,ArrowRight:1,ArrowUp:2,ArrowDown:3};
+ document.addEventListener("keydown",function(e){if(scr==="g48"&&G&&e.key in k){e.preventDefault();mv(k[e.key])}});
+ document.addEventListener("touchstart",function(e){sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+ document.addEventListener("touchend",function(e){if(scr!=="g48"||!G||!e.target.closest("#bd"))return;var dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;mv(Math.abs(dx)>Math.abs(dy)?(dx>0?1:0):(dy>0?3:2))},{passive:true})})();
+var GM={},GN={fl:["🐦 Flappy Bird","c"],sn:["🐍 Snake","c"],mm:["🃏 Memory Match","d"],wh:["🔨 Whack-a-Mole","d"]};
+function cvs(){var c=$("c2");c.width=360;c.height=400;return[c,c.getContext("2d")]}
+GM.fl=function(){var a=cvs(),c=a[0],x=a[1],b={y:170,v:0},P=[],t=0,sc=0,al=true;R.on=true;$("tp").textContent=L("Tap to flap","उड़ने के लिए टैप करें");
+ function fp(){b.v=-7.5}c.onpointerdown=fp;document.onkeydown=function(e){if(e.code==="Space"){e.preventDefault();fp()}};
+ (function lp(){if(!R.on)return;t++;b.v+=.45;b.y+=b.v;if(t%85===1)P.push({x:360,g:60+Math.random()*180,s:0});
+  P.forEach(function(p){p.x-=2.7;if(!p.s&&p.x+50<45){p.s=1;sc++}if(p.x<73&&p.x+50>45&&(b.y<p.g||b.y+28>p.g+120))al=false});
+  P=P.filter(function(p){return p.x>-60});if(b.y>345||b.y<-10)al=false;
+  var g=x.createLinearGradient(0,0,0,400);g.addColorStop(0,"#5ec2ff");g.addColorStop(1,"#c8ecff");x.fillStyle=g;x.fillRect(0,0,360,400);
+  P.forEach(function(p){x.fillStyle="#3fb950";x.fillRect(p.x,0,50,p.g);x.fillRect(p.x,p.g+120,50,400);x.fillStyle="#2a8a3a";x.fillRect(p.x-4,p.g-16,58,16);x.fillRect(p.x-4,p.g+120,58,16)});
+  x.fillStyle="#d9b26f";x.fillRect(0,370,360,30);x.font="32px serif";x.textAlign="center";x.fillText("🐦",45,b.y+26);
+  x.fillStyle="#241f3a";x.font="bold 26px sans-serif";x.fillText(sc,180,44);
+  if(!al){R.on=false;fin(sc,sc,"Flappy Bird");return}requestAnimationFrame(lp)})()};
+GM.sn=function(){var a=cvs(),c=a[0],x=a[1],s=[[9,10],[8,10],[7,10]],d=[1,0],nd=[1,0],f=[13,10],sc=0,sx=0,sy=0;R.on=true;$("tp").textContent=L("Swipe to turn","मुड़ने के लिए स्वाइप करें");
+ function tn(dx,dy){if(dx+d[0]!==0||dy+d[1]!==0)nd=[dx,dy]}
+ c.onpointerdown=function(e){sx=e.clientX;sy=e.clientY};
+ c.onpointerup=function(e){var dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<15)return;if(Math.abs(dx)>Math.abs(dy))tn(dx>0?1:-1,0);else tn(0,dy>0?1:-1)};
+ document.onkeydown=function(e){var k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(k){e.preventDefault();tn(k[0],k[1])}};
+ (function st(){if(!R.on)return;d=nd;var h=[s[0][0]+d[0],s[0][1]+d[1]];
+  if(h[0]<0||h[1]<0||h[0]>=18||h[1]>=20||s.some(function(q){return q[0]===h[0]&&q[1]===h[1]})){R.on=false;fin(sc*2,sc,"Snake");return}
+  s.unshift(h);if(h[0]===f[0]&&h[1]===f[1]){sc++;f=[Math.random()*18|0,Math.random()*20|0]}else s.pop();
+  x.fillStyle="#16202e";x.fillRect(0,0,360,400);s.forEach(function(q,i){x.fillStyle=i?"#4cc766":"#9bf0a8";x.fillRect(q[0]*20+1,q[1]*20+1,18,18)});
+  x.font="18px serif";x.textAlign="center";x.fillText("🍎",f[0]*20+10,f[1]*20+16);x.fillStyle="#fff";x.font="bold 16px sans-serif";x.textAlign="left";x.fillText("🍎 "+sc,8,20);
+  setTimeout(st,Math.max(60,120-sc*3))})()};
+GM.mm=function(){var E=["🐶","🐱","🦊","🐼","🐸","🦁","🐵","🐯"],d=E.concat(E).sort(function(){return Math.random()-.5}),o=[],m=0,f=0,lk=false,Q="linear-gradient(135deg,#7c4dff,#b18cff)";
+ $("gm").style.cssText="display:grid;grid-template-columns:repeat(4,1fr);gap:8px";$("tp").textContent=L("Match all pairs","सभी जोड़े मिलाएँ");
+ $("gm").innerHTML=d.map(function(e,i){return'<button data-i="'+i+'" style="font-size:34px;aspect-ratio:1;padding:0">?</button>'}).join("");
+ var bs=$("gm").children;
+ [].forEach.call(bs,function(b){b.onclick=function(){var i=+b.dataset.i;if(lk||b.dataset.on||o.indexOf(i)>-1)return;b.textContent=d[i];b.style.background="var(--card)";o.push(i);
+  if(o.length===2){m++;$("hi").textContent=L("Moves ","चालें ")+m;lk=true;var p=o[0],q=o[1];
+   if(d[p]===d[q]){bs[p].dataset.on=1;bs[q].dataset.on=1;f++;o=[];lk=false;if(f===8){var sc=Math.max(10,100-m*4);fin(Math.floor(sc/2),sc,"Memory Match")}}
+   else setTimeout(function(){[p,q].forEach(function(k){bs[k].textContent="?";bs[k].style.background=Q});o=[];lk=false},700)}}}) };
+GM.wh=function(){var sc=0,tm=30,act=-1,gd=false;R.on=true;$("tp").textContent=L("Tap the mole! Golden star = +5","छछूंदर पर टैप करें! सुनहरा तारा = +5");
+ $("gm").style.cssText="display:grid;grid-template-columns:repeat(3,1fr);gap:10px";
+ $("gm").innerHTML=[0,1,2,3,4,5,6,7,8].map(function(i){return'<button data-i="'+i+'" style="font-size:44px;aspect-ratio:1;padding:0;background:linear-gradient(135deg,#8a5a2b,#b07a3f)">&nbsp;</button>'}).join("");
+ var bs=$("gm").children;function up(){$("hi").textContent="⏱ "+tm+"  🔨 "+sc}
+ [].forEach.call(bs,function(b){b.onclick=function(){if(+b.dataset.i===act){sc+=gd?5:1;act=-1;b.innerHTML="&nbsp;";up()}}});
+ function pop(){if(!R.on)return;if(act>=0)bs[act].innerHTML="&nbsp;";act=Math.random()*9|0;gd=Math.random()<.15;bs[act].textContent=gd?"🌟":"🐹";setTimeout(pop,Math.max(450,800-sc*8))}
+ function tk(){if(!R.on)return;tm--;up();if(tm<=0){R.on=false;fin(sc*2,sc,"Whack-a-Mole");return}setTimeout(tk,1000)}
+ up();pop();setTimeout(tk,1000)};
+GN.tt=['⭕ Tic Tac Toe','d'];GN.st=['🏗️ Stack Tower','c'];GN.ct=['🎨 Color Tap','d'];GN.sp=['⚡ Speed Tap','d'];GN.sm=['🎵 Simon Says','d'];GN.hl=['🃏 Higher or Lower','d'];
+GM.tt=function(){var b=Array(9).fill(''),LN=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]],end=false;$('gm').style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:10px';$('tp').textContent=L('You are X. Beat the computer!','आप X हैं। कंप्यूटर को हराएँ!');
+ function w(p){return LN.some(function(l){return l.every(function(i){return b[i]===p})})}
+ function rd(){$('gm').innerHTML=b.map(function(v,i){return `<button data-i='${i}' style='font-size:44px;aspect-ratio:1;padding:0;background:${v?'var(--card)':'linear-gradient(135deg,#7c4dff,#b18cff)'};color:${v==='X'?'#7c4dff':'#ff7a45'}'>${v||'&nbsp;'}</button>`}).join('');[].forEach.call($('gm').children,function(e){e.onclick=function(){mvp(+e.dataset.i)}})}
+ function fn(r){end=true;var pt=r==='w'?15:r==='d'?5:0;setTimeout(function(){fin(pt,pt,'Tic Tac Toe')},500)}
+ function fd(p){for(var k=0;k<8;k++){var l=LN[k],c=l.filter(function(z){return b[z]===p}).length,e=l.filter(function(z){return !b[z]});if(c===2&&e.length===1)return e[0]}return -1}
+ function mvp(i){if(end||b[i])return;b[i]='X';if(w('X')){rd();return fn('w')}if(b.indexOf('')<0){rd();return fn('d')}
+  var a=fd('O');if(a<0)a=fd('X');if(a<0&&!b[4])a=4;if(a<0){var f=[];b.forEach(function(v,j){if(!v)f.push(j)});a=f[Math.random()*f.length|0]}
+  b[a]='O';rd();if(w('O'))return fn('l');if(b.indexOf('')<0)fn('d')}
+ rd()};
+GM.st=function(){var a=cvs(),c=a[0],x=a[1],bl=[{x:110,w:140}],cur={x:0,w:140,d:2.5},sc=0,al=true;R.on=true;$('tp').textContent=L('Tap to stack blocks','ब्लॉक रखने के लिए टैप करें');
+ function pl(){var p=bl[bl.length-1],o=Math.min(cur.x+cur.w,p.x+p.w)-Math.max(cur.x,p.x);if(o<=0){al=false;return}cur.x=Math.max(cur.x,p.x);cur.w=o;bl.push({x:cur.x,w:o});sc++;cur={x:0,w:o,d:Math.min(7,2.5+sc*.2)}}
+ c.onpointerdown=pl;document.onkeydown=function(e){if(e.code==='Space'){e.preventDefault();pl()}};
+ (function lp(){if(!R.on)return;cur.x+=cur.d;if(cur.x<0||cur.x+cur.w>360)cur.d=-cur.d;x.fillStyle='#1d1b3a';x.fillRect(0,0,360,400);var n=bl.length,oy=Math.max(0,(n-8)*26);
+  bl.forEach(function(q,i){x.fillStyle='hsl('+(i*25%360)+',70%,60%)';x.fillRect(q.x,370-i*26+oy,q.w,24)});x.fillStyle='hsl('+(n*25%360)+',70%,60%)';x.fillRect(cur.x,370-n*26+oy,cur.w,24);
+  x.fillStyle='#fff';x.font='bold 26px sans-serif';x.textAlign='center';x.fillText(sc,180,40);if(!al){R.on=false;fin(sc*2,sc,'Stack Tower');return}requestAnimationFrame(lp)})()};
+GM.ct=function(){var C=[['Red','लाल','#e53935'],['Blue','नीला','#1e88e5'],['Green','हरा','#43a047'],['Yellow','पीला','#fdd835']],sc=0,tm=30,ans=0;R.on=true;$('tp').textContent=L('Tap the COLOR of the word, not what it says','शब्द का रंग चुनें, शब्द नहीं');
+ $('gm').innerHTML=`<div id='wd' style='font-size:56px;font-weight:800;text-align:center;margin:20px 0'></div><div id='bt' style='display:grid;grid-template-columns:1fr 1fr;gap:10px'></div>`;
+ $('bt').innerHTML=C.map(function(k,i){return `<button data-i='${i}' style='background:${k[2]};color:#fff;font-size:18px;padding:18px'>${L(k[0],k[1])}</button>`}).join('');
+ function nx(){var w=Math.random()*4|0;ans=Math.random()*4|0;var e=$('wd');e.textContent=L(C[w][0],C[w][1]);e.style.color=C[ans][2]}
+ function up(){$('hi').textContent='⏱ '+tm+'  ⭐ '+sc}
+ [].forEach.call($('bt').children,function(b){b.onclick=function(){if(!R.on)return;if(+b.dataset.i===ans)sc++;else sc=Math.max(0,sc-1);up();nx()}});
+ function tk(){if(!R.on)return;tm--;up();if(tm<=0){R.on=false;fin(sc,sc,'Color Tap');return}setTimeout(tk,1000)}
+ nx();up();setTimeout(tk,1000)};
+GM.sp=function(){var sc=0,tm=10;R.on=true;$('tp').textContent=L('Tap as fast as you can for 10 seconds!','10 सेकंड में जितनी तेज़ हो सके टैप करें!');
+ $('gm').innerHTML=`<button id='tb' style='font-size:70px;height:260px;width:260px;border-radius:50%;display:block;margin:10px auto;background:linear-gradient(135deg,#ff7a45,#ffb347)'>👆</button>`;
+ function up(){$('hi').textContent='⏱ '+tm+'  👆 '+sc}$('tb').onpointerdown=function(){if(R.on){sc++;up()}};
+ function tk(){if(!R.on)return;tm--;up();if(tm<=0){R.on=false;fin(Math.floor(sc/3),sc,'Speed Tap');return}setTimeout(tk,1000)}up();setTimeout(tk,1000)};
+GM.sm=function(){var K=['#e53935','#1e88e5','#43a047','#fdd835'],q=[],pi=0,sc=0,lk=true;R.on=true;$('tp').textContent=L('Watch the pattern, then repeat it','पैटर्न देखें, फिर दोहराएँ');
+ $('gm').style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:12px';$('gm').innerHTML=K.map(function(k,i){return `<button data-i='${i}' style='background:${k};opacity:.5;aspect-ratio:1;padding:0'></button>`}).join('');var bs=$('gm').children;
+ function fl(i,cb){bs[i].style.opacity=1;setTimeout(function(){bs[i].style.opacity=.5;if(cb)cb()},350)}
+ function play(){lk=true;$('hi').textContent='⭐ '+sc;q.push(Math.random()*4|0);var j=0;(function s(){if(!R.on)return;if(j<q.length){fl(q[j],function(){j++;setTimeout(s,200)})}else{pi=0;lk=false}})()}
+ [].forEach.call(bs,function(b){b.onclick=function(){if(lk||!R.on)return;var i=+b.dataset.i;fl(i);if(i!==q[pi]){R.on=false;fin(sc*3,sc,'Simon Says');return}pi++;if(pi===q.length){sc++;lk=true;setTimeout(play,700)}}});setTimeout(play,600)};
+GM.hl=function(){var n=1+Math.random()*12|0,sc=0,ov=0;$('tp').textContent=L('Will the next number be higher or lower?','अगला नंबर ज़्यादा होगा या कम?');
+ $('gm').innerHTML=`<div id='cd' style='font-size:90px;font-weight:800;text-align:center;margin:10px 0'></div><div class='row'><button class='o' id='lo2'>⬇ ${L('Lower','कम')}</button><button class='g' id='hi2'>⬆ ${L('Higher','ज़्यादा')}</button></div>`;
+ function sh(){$('cd').textContent=n;$('hi').textContent='🔥 '+sc}
+ function gu(u){if(ov)return;var m=1+Math.random()*12|0;if(m===n)m=m%13+1;var ok=u?m>n:m<n;n=m;sh();if(ok)sc++;else{ov=1;fin(sc*2,sc,'Higher or Lower')}$('hi').textContent='🔥 '+sc}
+ $('lo2').onclick=function(){gu(0)};$('hi2').onclick=function(){gu(1)};sh()};
+go(scr);
+</script>
+</body>
+</html>
